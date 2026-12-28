@@ -5,11 +5,17 @@ import 'package:tenkoyoho2/model/weather_model.dart';
 class WeatherUserAPI {
   static Future<WeatherModel> getWeatherUser(
       double latitude, double longitude) async {
-    String kOpenWeatherMapAPIKey = 'a5737cc1bcea45cb8d3ddc5771c1c47d';
+    const String weatherbitApiKey =
+        String.fromEnvironment('WEATHERBIT_API_KEY');
     WeatherModel weather = WeatherModel();
     try {
       Response response = await Dio().get(
-        'https://api.weatherbit.io/v2.0/forecast/daily?&&lat=$latitude&lon=$longitude&key=$kOpenWeatherMapAPIKey',
+        'https://api.weatherbit.io/v2.0/forecast/daily',
+        queryParameters: {
+          'lat': latitude,
+          'lon': longitude,
+          'key': weatherbitApiKey,
+        },
       );
       // print('weather ABC : ${response.data}');
       weather = WeatherModel.fromJson(response.data);

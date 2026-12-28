@@ -7,7 +7,14 @@ class WeatherModel {
   String? countryCode;
   String? stateCode;
 
-  WeatherModel({data, cityName, lon, timezone, lat, countryCode, stateCode});
+  WeatherModel(
+      {this.data,
+      this.cityName,
+      this.lon,
+      this.timezone,
+      this.lat,
+      this.countryCode,
+      this.stateCode});
 
   WeatherModel.fromJson(Map<String, dynamic> json) {
     if (json['data'] != null) {
@@ -107,44 +114,44 @@ class WData {
   int? cloudsLow;
 
   WData(
-      {moonriseTs,
-      windCdir,
-      rh,
-      pres,
-      highTemp,
-      sunsetTs,
-      ozone,
-      moonPhase,
-      windGustSpd,
-      snowDepth,
-      clouds,
-      ts,
-      sunriseTs,
-      appMinTemp,
-      windSpd,
-      pop,
-      windCdirFull,
-      slp,
-      moonPhaseLunation,
-      validDate,
-      appMaxTemp,
-      vis,
-      dewpt,
-      snow,
-      uv,
-      weather,
-      windDir,
-      maxDhi,
-      cloudsHi,
-      precip,
-      lowTemp,
-      maxTemp,
-      moonsetTs,
-      datetime,
-      temp,
-      minTemp,
-      cloudsMid,
-      cloudsLow});
+      {this.moonriseTs,
+      this.windCdir,
+      this.rh,
+      this.pres,
+      this.highTemp,
+      this.sunsetTs,
+      this.ozone,
+      this.moonPhase,
+      this.windGustSpd,
+      this.snowDepth,
+      this.clouds,
+      this.ts,
+      this.sunriseTs,
+      this.appMinTemp,
+      this.windSpd,
+      this.pop,
+      this.windCdirFull,
+      this.slp,
+      this.moonPhaseLunation,
+      this.validDate,
+      this.appMaxTemp,
+      this.vis,
+      this.dewpt,
+      this.snow,
+      this.uv,
+      this.weather,
+      this.windDir,
+      this.maxDhi,
+      this.cloudsHi,
+      this.precip,
+      this.lowTemp,
+      this.maxTemp,
+      this.moonsetTs,
+      this.datetime,
+      this.temp,
+      this.minTemp,
+      this.cloudsMid,
+      this.cloudsLow});
 
   WData.fromJson(Map<String, dynamic> json) {
     // print('jsonmoonriseTs: ${json['moonrise_ts']}');
@@ -321,7 +328,7 @@ class Weather {
   int? code;
   String? description;
 
-  Weather({icon, code, description});
+  Weather({this.icon, this.code, this.description});
 
   Weather.fromJson(Map<String, dynamic> json) {
     icon = json['icon'];
@@ -337,5 +344,11 @@ class Weather {
     return data;
   }
 
-  static fromMap(v) {}
+  static Weather fromMap(v) {
+    return Weather(
+      icon: v['icon'],
+      code: v['code'],
+      description: v['description'],
+    );
+  }
 }

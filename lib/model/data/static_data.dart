@@ -26,7 +26,7 @@ class StaticData {
     },
     {
       'weatherType': 'Thunderstorm with Hail',
-      'bg': 'assets/Thunderstormwithhail.jpg',
+      'bg': 'assets/ThunderstormwithHail.jpg',
     },
     {
       'weatherType': 'Light Drizzle',

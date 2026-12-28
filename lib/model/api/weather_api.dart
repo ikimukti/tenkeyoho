@@ -4,7 +4,8 @@ import 'package:tenkoyoho2/model/weather_model.dart';
 
 class WeatherAPI {
   static Future<List<WeatherModel>> getWeathers(List<Map> locationList) async {
-    String kOpenWeatherMapAPIKey = 'a5737cc1bcea45cb8d3ddc5771c1c47d';
+    const String weatherbitApiKey =
+        String.fromEnvironment('WEATHERBIT_API_KEY');
     List<WeatherModel> weathers = [];
     for (var i = 0; i < locationList.length; i++) {
       Map location = locationList[i];
@@ -16,7 +17,8 @@ class WeatherAPI {
         Response response =
             await Future.delayed(const Duration(seconds: 1), () async {
           return await Dio().get(
-            'https://api.weatherbit.io/v2.0/forecast/daily?city=$city,$code&key=$kOpenWeatherMapAPIKey',
+            'https://api.weatherbit.io/v2.0/forecast/daily',
+            queryParameters: {'city': '$city,$code', 'key': weatherbitApiKey},
           );
         });
         // print('response: ${response.data}');
