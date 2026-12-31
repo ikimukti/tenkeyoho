@@ -39,13 +39,16 @@ class LocationService {
     }
 
     return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.bestForNavigation,
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+      ),
     );
   }
 
   Future<void> getAddressFromLatLong(Position position) async {
     List<Placemark> placemarks =
-        await placemarkFromCoordinates(position.latitude, position.longitude);
+        await Geocoding().placemarkFromCoordinates(
+            position.latitude, position.longitude);
     if (kDebugMode) {
       print(placemarks);
     }

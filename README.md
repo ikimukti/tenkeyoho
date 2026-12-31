@@ -10,16 +10,16 @@ deskripsi kondisi cuaca.
 
 ## Status
 
-Proyek lama (dibuat 2022, paket Dart bernama `tenkoyoho2`) dan belum
-dimodernisasi: `pubspec.yaml` masih mengunci Dart `>=2.16.2 <3.0.0`, jadi
-toolchain Flutter/Dart 3 saat ini **belum terverifikasi** bisa
-membangunnya. Lihat issue terbuka untuk rencana migrasi, CI, dan rilis.
+Proyek lama (dibuat 2022, paket Dart bernama `tenkoyoho2`) yang sudah
+dimigrasi ke Dart 3 (`sdk: ">=3.5.0 <4.0.0"`, dio 5) dan terverifikasi
+`flutter analyze` tanpa error, `flutter test`, dan `flutter build web`
+di Flutter 3.50.4 / Dart 3.14.4. Build Android belum terverifikasi
+(toolchain Gradle lama). Lihat issue terbuka untuk CI dan rilis.
 
 ## Menjalankan
 
-Prasyarat: Flutter SDK yang kompatibel dengan constraint di
-`pubspec.yaml` (era Flutter 2.10 / Dart 2.16; belum terverifikasi di
-toolchain yang lebih baru).
+Prasyarat: Flutter SDK dengan Dart `>=3.5.0 <4.0.0` sesuai
+`pubspec.yaml`.
 
 Kunci API Weatherbit **tidak** disimpan di repo. Sediakan saat run/build:
 

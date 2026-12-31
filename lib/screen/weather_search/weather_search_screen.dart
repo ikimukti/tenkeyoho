@@ -156,8 +156,8 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                           ),
                           child: SearchField<String>(
                             maxSuggestionsInViewPort: 5,
-                            hint: 'Search City',
-                            searchInputDecoration: InputDecoration(
+                            searchInputDecoration: SearchInputDecoration(
+                              hintText: 'Search City',
                               enabledBorder: OutlineInputBorder(
                                 borderSide: const BorderSide(
                                   color: Colors.blueAccent,

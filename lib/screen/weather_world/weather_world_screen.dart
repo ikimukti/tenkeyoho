@@ -33,7 +33,7 @@ class _WeatherWorldScreenState extends State<WeatherWorldScreen> {
   void didChangeDependencies() {
     if (add) {
       super.didChangeDependencies();
-      WidgetsBinding.instance?.addPostFrameCallback(
+      WidgetsBinding.instance.addPostFrameCallback(
         (_) {
           Provider.of<WeatherWorldViewModel>(context, listen: false)
               .getAllWeathers();

@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.16.2 <3.0.0"
+  sdk: ">=3.5.0 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -29,25 +29,24 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  transformer_page_view: ^0.1.6
-  dio: ^4.0.6
+  dio: ^5.12.0
   provider: ^6.0.2
-  uuid: ^3.0.5
+  uuid: ^4.7.0
   shared_preferences: ^2.0.12
-  email_validator: ^2.0.1
+  email_validator: ^3.0.0
   sqflite: ^2.0.2
   path: ^1.8.0
-  location: ^4.3.0
-  geocoding: ^2.0.4
-  geolocator: ^8.2.0
-  intl: ^0.17.0
-  searchfield: ^0.6.4
+  location: ^10.2.0
+  geocoding: ^5.1.0
+  geolocator: ^14.2.0
+  intl: ^0.20.3
+  searchfield: ^2.0.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  google_fonts: ^2.3.2
-  flutter_svg: ^1.0.3
+  cupertino_icons: ^2.0.0
+  google_fonts: ^9.0.0
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -58,7 +57,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^1.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

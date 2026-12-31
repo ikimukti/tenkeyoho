@@ -9,8 +9,8 @@ Aplikasi Flutter ramalan cuaca (Weatherbit), proyek 2022, paket Dart
   `--dart-define=WEATHERBIT_API_KEY=...` saat run/build, tidak pernah
   ditulis di kode, issue, atau log. `.env`, `key.properties`, `*.jks`,
   dan `*.keystore` sudah di-`.gitignore` — jangan dilonggarkan.
-- Constraint SDK masih Dart `>=2.16.2 <3.0.0`. Migrasi ke Dart 3 adalah
-  perubahan besar tersendiri: lakukan bertahap dengan bukti
+- Constraint SDK Dart `>=3.5.0 <4.0.0` (migrasi Dart 3 selesai,
+  dio 5). Perubahan dependensi besar tetap bertahap dengan bukti
   `flutter analyze` + `flutter test`, jangan dicampur perbaikan lain.
 - Perintah yang belum terbukti di toolchain saat ini ditulis sebagai
   belum terverifikasi, bukan diklaim jalan.
