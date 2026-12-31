@@ -28,3 +28,5 @@ diminta dilengkapi. Jangan tempel nilai secret/token apa pun.
   beserta sebabnya.
 - Jangan mengubah lisensi, applicationId/bundle ID, atau signing tanpa
   keputusan pemilik repo di issue terkait.
+
+Lihat juga `CODE_OF_CONDUCT.md` dan `SECURITY.md` (pelaporan kerentanan jangan lewat issue berisi secret).

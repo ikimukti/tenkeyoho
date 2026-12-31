@@ -1,0 +1,11 @@
+# Dependabot: hanya pub (pubspec.yaml di root). Tanpa ecosystem
+# github-actions: CI repo ini Woodpecker ci.dijoki.in, Actions mati.
+version: 2
+updates:
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    labels:
+      - "audit"
