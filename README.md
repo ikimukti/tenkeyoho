@@ -13,8 +13,13 @@ deskripsi kondisi cuaca.
 Proyek lama (dibuat 2022, paket Dart bernama `tenkoyoho2`) yang sudah
 dimigrasi ke Dart 3 (`sdk: ">=3.5.0 <4.0.0"`, dio 5) dan terverifikasi
 `flutter analyze` tanpa error, `flutter test`, dan `flutter build web`
-di Flutter 3.50.4 / Dart 3.14.4. Build Android belum terverifikasi
-(toolchain Gradle lama). Lihat issue terbuka untuk CI dan rilis.
+di Flutter 3.50.4 / Dart 3.14.4. Toolchain Android sudah dimodernisasi
+ke template Flutter saat ini (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20,
+Java 17, compile/target SDK 36, min SDK 24) dan
+`flutter build apk --release` terverifikasi menghasilkan APK.
+Signing rilis masih memakai debug key bawaan template; applicationId
+final dan signing rilis adalah keputusan pemilik. Lihat issue terbuka
+untuk CI dan rilis.
 
 ## Menjalankan
 
