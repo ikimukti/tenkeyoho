@@ -9,7 +9,7 @@ class WeatherUserAPI {
         String.fromEnvironment('WEATHERBIT_API_KEY');
     WeatherModel weather = WeatherModel();
     try {
-      Response response = await Dio().get(
+      Response response = await Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 15), sendTimeout: const Duration(seconds: 10))).get(
         'https://api.weatherbit.io/v2.0/forecast/daily',
         queryParameters: {
           'lat': latitude,

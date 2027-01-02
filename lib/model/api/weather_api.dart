@@ -16,7 +16,7 @@ class WeatherAPI {
       try {
         Response response =
             await Future.delayed(const Duration(seconds: 1), () async {
-          return await Dio().get(
+          return await Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 15), sendTimeout: const Duration(seconds: 10))).get(
             'https://api.weatherbit.io/v2.0/forecast/daily',
             queryParameters: {'city': '$city,$code', 'key': weatherbitApiKey},
           );

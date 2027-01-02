@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tenkoyoho2/widget/weather_icon.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tenkoyoho2/model/data/static_data.dart';
@@ -248,13 +249,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        Image.network(
-                                          'https://www.weatherbit.io/static/img/icons/${datas.data![index].weather!.icon}.png',
-                                          height: 30,
-                                          width: 30,
-                                          color: Colors.white,
-                                          fit: BoxFit.cover,
-                                        ),
+                                        WeatherIcon(icon: datas.data![index].weather!.icon, color: Colors.white),
                                         const SizedBox(
                                           width: 10,
                                         ),

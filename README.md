@@ -64,9 +64,11 @@ flutter build apk --dart-define=WEATHERBIT_API_KEY=<kunci-weatherbit-anda>
 
 ## Izin & privasi
 
-Aplikasi meminta izin lokasi (Android: coarse + fine; iOS: when-in-use)
-untuk cuaca setempat dan mengirim koordinat ke Weatherbit untuk ramalan.
-Reverse geocoding memakai layanan platform.
+Aplikasi meminta izin lokasi untuk cuaca setempat. Lokasi diambil dengan
+akurasi kasar, koordinat dibulatkan 2 desimal (~1 km) sebelum dikirim ke
+Weatherbit, dan tidak ada reverse-geocoding alamat lengkap. Font tidak
+diunduh dari Google saat runtime; ikon cuaca dimuat dari Weatherbit
+dengan kode ikon tervalidasi.
 
 ## Lisensi
 
