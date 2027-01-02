@@ -1,4 +1,38 @@
 class StaticData {
+  /// Latar bawaan yang selalu ada di bundle (issue #9/#14).
+  static const String defaultBackground = 'assets/sunny.jpg';
+
+  /// Pilih latar dari kode cuaca numerik Weatherbit (stabil), jatuh ke
+  /// pencocokan deskripsi, lalu latar bawaan. Tidak pernah kosong dan
+  /// tidak pernah menunjuk berkas yang tidak ada di assets/.
+  static String backgroundFor({int? code, String? description}) {
+    if (code != null) {
+      if (code >= 200 && code < 300) {
+        return 'assets/Thunderstormwithrain.jpg';
+      }
+      if (code >= 300 && code < 400) return 'assets/LightDrizzle.jpg';
+      if (code >= 500 && code < 600) {
+        return code >= 502 ? 'assets/HeavyRain.jpg' : 'assets/LightRain.jpg';
+      }
+      if (code >= 600 && code < 700) return 'assets/snowy.jpg';
+      if (code >= 700 && code < 800) return 'assets/cloudy.jpeg';
+      if (code == 800) return 'assets/ClearSky.jpg';
+      if (code == 801) return 'assets/FewClouds.jpg';
+      if (code == 802) return 'assets/ScatteredClouds.jpg';
+      if (code == 803) return 'assets/BrokenClouds.jpg';
+      if (code == 804) return 'assets/OvercastClouds.jpg';
+      if (code >= 900) return 'assets/rainy.jpg';
+    }
+    if (description != null) {
+      for (final entry in weatherTypes) {
+        if (entry['weatherType'] == description) {
+          return entry['bg'] as String;
+        }
+      }
+    }
+    return defaultBackground;
+  }
+
   static const List<Map> weatherTypes = [
     {
       'weatherType': 'Thunderstorm with light rain',
@@ -34,11 +68,11 @@ class StaticData {
     },
     {
       'weatherType': 'Drizzle',
-      'bg': 'assets/Drizzle.jpg',
+      'bg': 'assets/LightDrizzle.jpg',
     },
     {
       'weatherType': 'Heavy Drizzle',
-      'bg': 'assets/HeavyDrizzle.jpg',
+      'bg': 'assets/LightDrizzle.jpg',
     },
     {
       'weatherType': 'Light rain',
@@ -54,7 +88,7 @@ class StaticData {
     },
     {
       'weatherType': 'Freezing rain',
-      'bg': 'assets/FreezingRain.jpg',
+      'bg': 'assets/LightRain.jpg',
     },
     {
       'weatherType': 'Light shower rain',
@@ -62,71 +96,71 @@ class StaticData {
     },
     {
       'weatherType': 'Shower rain',
-      'bg': 'assets/ShowerRain.jpg',
+      'bg': 'assets/LightRain.jpg',
     },
     {
       'weatherType': 'Heavy shower rain',
-      'bg': 'assets/HeavyShowerRain.jpg',
+      'bg': 'assets/HeavyRain.jpg',
     },
     {
       'weatherType': 'Light snow',
-      'bg': 'assets/LightSnow.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Snow',
-      'bg': 'assets/Snow.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Heavy snow',
-      'bg': 'assets/HeavySnow.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Mix snow/rain',
-      'bg': 'assets/MixSnowRain.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Sleet',
-      'bg': 'assets/Sleet.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Heavy sleet',
-      'bg': 'assets/HeavySleet.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Snow shower',
-      'bg': 'assets/SnowShower.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Heavy snow shower',
-      'bg': 'assets/HeavySnowShower.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Flurries',
-      'bg': 'assets/Flurries.jpg',
+      'bg': 'assets/snowy.jpg',
     },
     {
       'weatherType': 'Mist',
-      'bg': 'assets/Mist.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Smoke',
-      'bg': 'assets/Smoke.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Haze',
-      'bg': 'assets/Haze.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Sand/dust',
-      'bg': 'assets/SandDust.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Fog',
-      'bg': 'assets/Fog.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Freezing Fog',
-      'bg': 'assets/FreezingFog.jpg',
+      'bg': 'assets/cloudy.jpeg',
     },
     {
       'weatherType': 'Clear Sky',
@@ -150,7 +184,7 @@ class StaticData {
     },
     {
       'weatherType': 'Unknown Precipitation',
-      'bg': 'assets/UnknownPrecipitation.jpg',
+      'bg': 'assets/rainy.jpg',
     },
   ];
   static const List<Map> country = [

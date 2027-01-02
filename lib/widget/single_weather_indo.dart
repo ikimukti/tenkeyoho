@@ -85,12 +85,12 @@ class SingleWeatherIndoWidget extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              WeatherIcon(icon: weatherViewModel.weathers[index].data![0].weather!.icon, color: Colors.white),
+                              WeatherIcon(icon: weatherViewModel.weathers[index].data![0].weather?.icon, color: Colors.white),
                               const SizedBox(
                                 width: 10,
                               ),
                               Text(
-                                '${weatherViewModel.weathers[index].data![0].weather!.description}',
+                                '${weatherViewModel.weathers[index].data![0].weather?.description ?? ''}',
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.lato(
                                   fontSize: 15,
@@ -258,7 +258,7 @@ class SingleWeatherIndoWidget extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${weatherViewModel.weathers[index].data![0].cloudsMid}',
+                            '${weatherViewModel.weathers[index].data![0].clouds}',
                             style: GoogleFonts.lato(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
@@ -266,7 +266,7 @@ class SingleWeatherIndoWidget extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'mm',
+                            '%',
                             style: GoogleFonts.lato(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,

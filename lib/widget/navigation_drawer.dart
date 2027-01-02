@@ -39,6 +39,7 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
             ),
           ),
           ListTile(
+            selected: widget.navIndex == WeatherWorldScreen.route,
             title: Text(
               'Weather World',
               style: GoogleFonts.lato(
@@ -61,6 +62,7 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
             },
           ),
           ListTile(
+            selected: widget.navIndex == WeatherIndoScreen.route,
             title: Text(
               'Weather Indonesia',
               style: GoogleFonts.lato(
@@ -91,6 +93,18 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
               ),
             ),
             leading: const Icon(Icons.info),
+            onTap: () {
+              showAboutDialog(
+                context: context,
+                applicationName: 'Tenkoyoho',
+                applicationVersion: '1.0.0',
+                children: const [
+                  Text('Aplikasi ramalan cuaca berbasis Weatherbit. '
+                      'Lokasi hanya dipakai kasar (dibulatkan) untuk '
+                      'cuaca kota terdekat.'),
+                ],
+              );
+            },
           ),
         ],
       ),

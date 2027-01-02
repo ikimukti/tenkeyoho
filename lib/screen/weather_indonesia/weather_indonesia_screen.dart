@@ -8,6 +8,7 @@ import 'package:tenkoyoho2/screen/weather_search/weather_search_screen.dart';
 import 'package:tenkoyoho2/widget/navigation_drawer.dart';
 import 'package:tenkoyoho2/widget/single_weather_indo.dart';
 import 'package:tenkoyoho2/widget/slider_dot.dart';
+import 'package:tenkoyoho2/widget/weather_state_view.dart';
 
 class WeatherIndoScreen extends StatefulWidget {
   const WeatherIndoScreen({Key? key}) : super(key: key);
@@ -20,7 +21,7 @@ class WeatherIndoScreen extends StatefulWidget {
 class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
   final String _navIndex = '/weather_indo';
   int _currentPage = 0;
-  String bgImg = 'assets/sunny.jpg';
+  String bgImg = StaticData.defaultBackground;
   bool add = true;
 
   _onPageChanged(int index) {
@@ -49,54 +50,26 @@ class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
   Widget build(BuildContext context) {
     final WeatherIndoViewModel weatherViewModel =
         Provider.of<WeatherIndoViewModel>(context);
-    if (weatherViewModel.weathers.isEmpty) {
-      return Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/tornado.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const <Widget>[
-              Image(
-                image: AssetImage('assets/splash.png'),
-                width: 300,
-              ),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                semanticsLabel: 'Loading...',
-                semanticsValue: 'Loading...',
-              ),
-            ],
-          ),
-        ),
+    if (weatherViewModel.state == WeatherIndoViewState.error &&
+        weatherViewModel.weathers.isEmpty) {
+      return WeatherErrorView(
+        message: weatherViewModel.errorMessage ?? 'Gagal memuat cuaca.',
+        onRetry: () => weatherViewModel.getAllWeathers(),
       );
-    } else {
-      // print(
-      //     'This is data from weatherViewModel: ${weatherViewModel.weathers.length}');
     }
-    String? wT =
-        weatherViewModel.weathers[_currentPage].data![0].weather?.description;
-    // print('This is wT: $wT');
-
-    // print('This is bgImg: $bgImg');
-    List<Map> weatherTypes = StaticData.weatherTypes;
-    // print('This is weatherTypes: ${weatherTypes.length}');
-    for (int i = 0; i < weatherTypes.length; i++) {
-      // print(weatherTypes[i]['weatherType']);
-      // print(wT);
-      // print('$wT = ${weatherTypes[i]['weatherType']}');
-      if (weatherTypes[i]['weatherType'] == wT) {
-        // print(
-        //     'This is weatherTypes[i][\'weatherType\']: ${weatherTypes[i]['weatherType']}');
-        bgImg = weatherTypes[i]['bg'];
-        // print('This is bgImg: $bgImg');
-        break;
-      }
+    if (weatherViewModel.weathers.isEmpty) {
+      return const WeatherLoadingView();
     }
+    final page = _currentPage.clamp(0, weatherViewModel.weathers.length - 1);
+    final pageData = weatherViewModel.weathers[page].data;
+    bgImg = StaticData.backgroundFor(
+      code: (pageData != null && pageData.isNotEmpty)
+          ? pageData.first.weather?.code
+          : null,
+      description: (pageData != null && pageData.isNotEmpty)
+          ? pageData.first.weather?.description
+          : null,
+    );
 
     return Scaffold(
       key: _scaffoldKey,
@@ -112,6 +85,7 @@ class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             IconButton(
+              tooltip: 'Cuaca lokasi saya',
               icon: const Icon(
                 Icons.my_location,
                 color: Colors.white,
@@ -128,6 +102,7 @@ class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
               },
             ),
             IconButton(
+              tooltip: 'Cari kota',
               icon: const Icon(
                 Icons.search,
                 color: Colors.white,
@@ -146,20 +121,21 @@ class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-            child: GestureDetector(
-              onTap: () {
-                // ignore: avoid_print
-                print('Tapped Menu');
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              child: SvgPicture.asset(
-                'assets/menu.svg',
-                height: 30,
-                width: 30,
-                color: Colors.white,
-              ),
+          IconButton(
+            tooltip: 'Muat ulang cuaca',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => weatherViewModel.getAllWeathers(),
+            icon: const Icon(Icons.refresh, color: Colors.white, size: 25),
+          ),
+          IconButton(
+            tooltip: 'Menu',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: SvgPicture.asset(
+              'assets/menu.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
             ),
           )
         ],
@@ -230,7 +206,6 @@ class _WeatherIndoScreenState extends State<WeatherIndoScreen> {
             //   viewportFraction: 0.8,
             //   onPageChanged: _onPageChanged,
             //   itemBuilder: (context, index) {
-            //     return SingleWeatherWidget(
             //       index: index,
             //     );
             //   },

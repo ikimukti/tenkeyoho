@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:tenkoyoho2/model/data/static_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenkoyoho2/model/weather_model.dart';
 
@@ -87,6 +89,83 @@ void main() {
       expect(weather.icon, 'r01d');
       expect(weather.code, 500);
       expect(weather.description, 'Light rain');
+    });
+  });
+  gelombang3Tests();
+}
+
+void gelombang3Tests() {
+  group('parsing aman (issue #13)', () {
+    test('rh double dan code double tidak crash', () {
+      final model = WeatherModel.fromJson({
+        'city_name': 'Kediri',
+        'data': [
+          {
+            'rh': 70.0,
+            'wind_spd': '3.5',
+            'weather': {'icon': 'r01d', 'code': 500.0, 'description': 'Light rain'},
+          },
+        ],
+      });
+      expect(model.data!.first.rh, 70);
+      expect(model.data!.first.windSpd, 3.5);
+      expect(model.data!.first.weather!.code, 500);
+    });
+
+    test('data bukan list dan entri rusak disaring', () {
+      expect(WeatherModel.fromJson({'data': 'rusak'}).data, isEmpty);
+      final model = WeatherModel.fromJson({
+        'data': [
+          'bukan-map',
+          {'temp': 30},
+        ],
+      });
+      expect(model.data, hasLength(1));
+    });
+
+    test('toMap/fromMap roundtrip wdata JSON (issue #7)', () {
+      final model = WeatherModel.fromJson({
+        'city_name': 'Kediri',
+        'data': [
+          {'temp': 30.5, 'rh': 70},
+        ],
+      });
+      final map = model.toMap();
+      expect(map['wdata'], isA<String>());
+      final restored = WeatherModel.fromMap(
+          Map<String, dynamic>.from(map));
+      expect(restored.cityName, 'Kediri');
+      expect(restored.data!.first.rh, 70);
+    });
+  });
+
+  group('latar cuaca (issue #9/#14)', () {
+    test('kode tak dikenal jatuh ke latar bawaan', () {
+      expect(StaticData.backgroundFor(code: 9999),
+          StaticData.defaultBackground);
+      expect(StaticData.backgroundFor(description: 'Deskripsi Baru'),
+          StaticData.defaultBackground);
+      expect(StaticData.backgroundFor(), StaticData.defaultBackground);
+    });
+
+    test('kode numerik memilih kategori yang benar', () {
+      expect(StaticData.backgroundFor(code: 800), 'assets/ClearSky.jpg');
+      expect(StaticData.backgroundFor(code: 601), 'assets/snowy.jpg');
+      expect(StaticData.backgroundFor(code: 741), 'assets/cloudy.jpeg');
+    });
+
+    test('semua latar terpetakan ada di bundle', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final paths = <String>{
+        StaticData.defaultBackground,
+        for (final e in StaticData.weatherTypes) e['bg'] as String,
+        for (final code in [200, 300, 500, 502, 600, 700, 800, 801, 802, 803, 804, 900])
+          StaticData.backgroundFor(code: code),
+      };
+      for (final path in paths) {
+        final data = await rootBundle.load(path);
+        expect(data.lengthInBytes, greaterThan(0), reason: path);
+      }
     });
   });
 }

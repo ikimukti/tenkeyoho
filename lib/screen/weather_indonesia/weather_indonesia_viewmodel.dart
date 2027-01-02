@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:tenkoyoho2/model/api/weather_api.dart';
-// import 'package:tenkoyoho2/model/api/weather_user_api.dart';
-// import 'package:tenkoyoho2/model/weather2_model.dart';
-
 import 'package:tenkoyoho2/model/weather_model.dart';
 
 enum WeatherIndoViewState {
@@ -14,19 +11,41 @@ enum WeatherIndoViewState {
 
 class WeatherIndoViewModel with ChangeNotifier {
   final List<WeatherModel> _weathers = [];
-
-  List<WeatherModel> get weathers => _weathers;
   WeatherIndoViewState _state = WeatherIndoViewState.idle;
-  WeatherIndoViewState get state => _state;
+  String? _errorMessage;
 
-  changeState(WeatherIndoViewState state) {
+  WeatherIndoViewState get state => _state;
+  String? get errorMessage => _errorMessage;
+  List<WeatherModel> get weathers => _weathers;
+
+  void _changeState(WeatherIndoViewState state) {
     _state = state;
     notifyListeners();
   }
 
-  bool repeat = true;
-  getAllWeathers() async {
-    List<Map> locationListWorld = [
+  /// Ambil ulang daftar kota; hasil lama diganti, bukan dibuang oleh
+  /// flag repeat (issue #6). Aman dipanggil untuk refresh manual.
+  Future<void> getAllWeathers() async {
+    _changeState(WeatherIndoViewState.loading);
+    try {
+      final result = await WeatherAPI.getWeathers(_locations);
+      _weathers
+        ..clear()
+        ..addAll(result);
+      _errorMessage = null;
+      _changeState(WeatherIndoViewState.loaded);
+    } catch (e) {
+      _errorMessage = 'Gagal memuat cuaca. Periksa koneksi lalu coba lagi.';
+      _changeState(WeatherIndoViewState.error);
+    }
+  }
+
+  void addWeather(WeatherModel weather) {
+    _weathers.add(weather);
+    notifyListeners();
+  }
+
+  static const List<Map> _locations = [
       {
         'city': 'Kediri',
         'code': 'ID',
@@ -58,17 +77,4 @@ class WeatherIndoViewModel with ChangeNotifier {
         'lon': 112.75,
       },
     ];
-    List<WeatherModel> _weather =
-        await WeatherAPI.getWeathers(locationListWorld);
-    if (repeat) {
-      _weathers.addAll(_weather);
-      repeat = false;
-    }
-    notifyListeners();
-  }
-
-  void addWeather(WeatherModel weather) {
-    _weathers.add(weather);
-    notifyListeners();
-  }
 }

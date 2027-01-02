@@ -1,3 +1,29 @@
+import 'dart:convert';
+
+/// Parsing aman respons Weatherbit (issue #13): angka bisa datang
+/// sebagai int/double/string, field bisa null/hilang. Nilai tak valid
+/// jadi null, bukan crash tipe di UI.
+int? _asInt(dynamic v) =>
+    v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+double? _asDouble(dynamic v) =>
+    v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
+String? _asString(dynamic v) => v?.toString();
+
+List<WData>? _parseData(dynamic raw) {
+  if (raw is String && raw.isNotEmpty) {
+    try {
+      raw = jsonDecode(raw);
+    } catch (_) {
+      return [];
+    }
+  }
+  if (raw is! List) return raw == null ? null : [];
+  return raw
+      .whereType<Map>()
+      .map((v) => WData.fromJson(Map<String, dynamic>.from(v)))
+      .toList();
+}
+
 class WeatherModel {
   List<WData>? data;
   String? cityName;
@@ -17,18 +43,13 @@ class WeatherModel {
       this.stateCode});
 
   WeatherModel.fromJson(Map<String, dynamic> json) {
-    if (json['data'] != null) {
-      data = <WData>[];
-      json['data'].forEach((v) {
-        data!.add(WData.fromJson(v));
-      });
-    }
-    cityName = json['city_name'];
-    lon = json['lon'];
-    timezone = json['timezone'];
-    lat = json['lat'];
-    countryCode = json['country_code'];
-    stateCode = json['state_code'];
+    data = _parseData(json['data']);
+    cityName = _asString(json['city_name']);
+    lon = _asDouble(json['lon']);
+    timezone = _asString(json['timezone']);
+    lat = _asDouble(json['lat']);
+    countryCode = _asString(json['country_code']);
+    stateCode = _asString(json['state_code']);
   }
 
   Map<String, dynamic> toJson() {
@@ -47,29 +68,26 @@ class WeatherModel {
 
   Map<String, Object?> toMap() {
     return {
-      'data': data,
+      // Kolom SQLite bernama wdata TEXT: simpan JSON string, bukan
+      // List<WData> mentah yang ditolak sqflite (issue #7).
+      'wdata': jsonEncode(data?.map((v) => v.toJson()).toList() ?? []),
       'city_name': cityName,
-      'lon': lon,
+      'lon': lon?.toString(),
       'timezone': timezone,
-      'lat': lat,
+      'lat': lat?.toString(),
       'country_code': countryCode,
       'state_code': stateCode,
     };
   }
 
   WeatherModel.fromMap(Map<String, dynamic> map) {
-    if (map['data'] != null) {
-      data = <WData>[];
-      map['data'].forEach((v) {
-        data!.add(WData.fromMap(v));
-      });
-    }
-    cityName = map['city_name'];
-    lon = map['lon'];
-    timezone = map['timezone'];
-    lat = map['lat'];
-    countryCode = map['country_code'];
-    stateCode = map['state_code'];
+    data = _parseData(map['wdata'] ?? map['data']);
+    cityName = _asString(map['city_name']);
+    lon = _asDouble(map['lon']);
+    timezone = _asString(map['timezone']);
+    lat = _asDouble(map['lat']);
+    countryCode = _asString(map['country_code']);
+    stateCode = _asString(map['state_code']);
   }
 }
 
@@ -155,83 +173,46 @@ class WData {
 
   WData.fromJson(Map<String, dynamic> json) {
     // print('jsonmoonriseTs: ${json['moonrise_ts']}');
-    moonriseTs = json['moonrise_ts'];
-    // print('moonriseTs: $moonriseTs');
-    windCdir = json['wind_cdir'];
-    // print('windCdir: $windCdir');
-    rh = json['rh'];
-    // print('rh: $rh');
-    pres = json['pres'];
-    // print('pres: $pres');
-    highTemp = json['high_temp'];
-    // print('highTemp: $highTemp');
-    sunsetTs = json['sunset_ts'];
-    // print('sunsetTs: $sunsetTs');
-    ozone = json['ozone'];
-    // print('ozone: $ozone');
-    moonPhase = json['moon_phase'];
-    // print('moonPhase: $moonPhase');
-    windGustSpd = json['wind_gust_spd'];
-    // print('windGustSpd: $windGustSpd');
-    snowDepth = json['snow_depth'];
-    // print('snowDepth: $snowDepth');
-    clouds = json['clouds'];
-    // print('clouds: $clouds');
-    ts = json['ts'];
-    // print('ts: $ts');
-    sunriseTs = json['sunrise_ts'];
-    // print('sunriseTs: $sunriseTs');
-    appMinTemp = json['app_min_temp'];
-    // print('appMinTemp: $appMinTemp');
-    windSpd = json['wind_spd'];
-    // print('windSpd: $windSpd');
-    pop = json['pop'];
-    // print('pop: $pop');
-    windCdirFull = json['wind_cdir_full'];
-    // print('windCdirFull: $windCdirFull');
-    slp = json['slp'];
-    // print('slp: $slp');
-    moonPhaseLunation = json['moon_phase_lunation'];
-    // print('moonPhaseLunation: $moonPhaseLunation');
-    validDate = json['valid_date'];
-    // print('validDate: $validDate');
-    appMaxTemp = json['app_max_temp'];
-    // print('appMaxTemp: $appMaxTemp');
-    vis = json['vis'];
-    // print('vis: $vis');
-    dewpt = json['dewpt'];
-    // print('dewpt: $dewpt');
-    snow = json['snow'];
-    // print('snow: $snow');
-    uv = json['uv'];
-    // print('uv: $uv');
-    weather =
-        json['weather'] != null ? Weather.fromJson(json['weather']) : null;
-    // print('weather: $weather');
-    windDir = json['wind_dir'];
-    // print('windDir: $windDir');
-    maxDhi = json['max_dhi'];
-    // print('maxDhi: $maxDhi');
-    cloudsHi = json['clouds_hi'];
-    // print('cloudsHi: $cloudsHi');
-    precip = json['precip'];
-    // print('precip: $precip');
-    lowTemp = json['low_temp'];
-    // print('lowTemp: $lowTemp');
-    maxTemp = json['max_temp'];
-    // print('maxTemp: $maxTemp');
-    moonsetTs = json['moonset_ts'];
-    // print('moonsetTs: $moonsetTs');
-    datetime = json['datetime'];
-    // print('datetime: $datetime');
-    temp = json['temp'];
-    // print('temp: $temp');
-    minTemp = json['min_temp'];
-    // print('minTemp: $minTemp');
-    cloudsMid = json['clouds_mid'];
-    // print('cloudsMid: $cloudsMid');
-    cloudsLow = json['clouds_low'];
-    // print('cloudsLow: $cloudsLow');
+    moonriseTs = _asInt(json['moonrise_ts']);
+    windCdir = _asString(json['wind_cdir']);
+    rh = _asInt(json['rh']);
+    pres = _asDouble(json['pres']);
+    highTemp = _asDouble(json['high_temp']);
+    sunsetTs = _asInt(json['sunset_ts']);
+    ozone = _asDouble(json['ozone']);
+    moonPhase = _asDouble(json['moon_phase']);
+    windGustSpd = _asDouble(json['wind_gust_spd']);
+    snowDepth = _asInt(json['snow_depth']);
+    clouds = _asInt(json['clouds']);
+    ts = _asInt(json['ts']);
+    sunriseTs = _asInt(json['sunrise_ts']);
+    appMinTemp = _asDouble(json['app_min_temp']);
+    windSpd = _asDouble(json['wind_spd']);
+    pop = _asInt(json['pop']);
+    windCdirFull = _asString(json['wind_cdir_full']);
+    slp = _asDouble(json['slp']);
+    moonPhaseLunation = _asDouble(json['moon_phase_lunation']);
+    validDate = _asString(json['valid_date']);
+    appMaxTemp = _asDouble(json['app_max_temp']);
+    vis = _asDouble(json['vis']);
+    dewpt = _asDouble(json['dewpt']);
+    snow = _asInt(json['snow']);
+    uv = _asDouble(json['uv']);
+    weather = json['weather'] is Map
+        ? Weather.fromJson(Map<String, dynamic>.from(json['weather']))
+        : null;
+    windDir = _asInt(json['wind_dir']);
+    maxDhi = _asDouble(json['max_dhi']);
+    cloudsHi = _asInt(json['clouds_hi']);
+    precip = _asDouble(json['precip']);
+    lowTemp = _asDouble(json['low_temp']);
+    maxTemp = _asDouble(json['max_temp']);
+    moonsetTs = _asInt(json['moonset_ts']);
+    datetime = _asString(json['datetime']);
+    temp = _asDouble(json['temp']);
+    minTemp = _asDouble(json['min_temp']);
+    cloudsMid = _asInt(json['clouds_mid']);
+    cloudsLow = _asInt(json['clouds_low']);
   }
 
   Map<String, dynamic> toJson() {
@@ -279,47 +260,9 @@ class WData {
     return data;
   }
 
-  static WData fromMap(v) {
-    return WData(
-      moonriseTs: v['moonrise_ts'],
-      windCdir: v['wind_cdir'],
-      rh: v['rh'],
-      pres: v['pres'],
-      highTemp: v['high_temp'],
-      sunsetTs: v['sunset_ts'],
-      ozone: v['ozone'],
-      moonPhase: v['moon_phase'],
-      windGustSpd: v['wind_gust_spd'],
-      snowDepth: v['snow_depth'],
-      clouds: v['clouds'],
-      ts: v['ts'],
-      sunriseTs: v['sunrise_ts'],
-      appMinTemp: v['app_min_temp'],
-      windSpd: v['wind_spd'],
-      pop: v['pop'],
-      windCdirFull: v['wind_cdir_full'],
-      slp: v['slp'],
-      moonPhaseLunation: v['moon_phase_lunation'],
-      validDate: v['valid_date'],
-      appMaxTemp: v['app_max_temp'],
-      vis: v['vis'],
-      dewpt: v['dewpt'],
-      snow: v['snow'],
-      uv: v['uv'],
-      weather: v['weather'] != null ? Weather.fromMap(v['weather']) : null,
-      windDir: v['wind_dir'],
-      maxDhi: v['max_dhi'],
-      cloudsHi: v['clouds_hi'],
-      precip: v['precip'],
-      lowTemp: v['low_temp'],
-      maxTemp: v['max_temp'],
-      moonsetTs: v['moonset_ts'],
-      datetime: v['datetime'],
-      temp: v['temp'],
-      minTemp: v['min_temp'],
-      cloudsMid: v['clouds_mid'],
-      cloudsLow: v['clouds_low'],
-    );
+  static WData fromMap(dynamic v) {
+    if (v is Map) return WData.fromJson(Map<String, dynamic>.from(v));
+    return WData();
   }
 }
 
@@ -331,9 +274,9 @@ class Weather {
   Weather({this.icon, this.code, this.description});
 
   Weather.fromJson(Map<String, dynamic> json) {
-    icon = json['icon'];
-    code = json['code'];
-    description = json['description'];
+    icon = _asString(json['icon']);
+    code = _asInt(json['code']);
+    description = _asString(json['description']);
   }
 
   Map<String, dynamic> toJson() {
@@ -344,11 +287,8 @@ class Weather {
     return data;
   }
 
-  static Weather fromMap(v) {
-    return Weather(
-      icon: v['icon'],
-      code: v['code'],
-      description: v['description'],
-    );
+  static Weather fromMap(dynamic v) {
+    if (v is Map) return Weather.fromJson(Map<String, dynamic>.from(v));
+    return Weather();
   }
 }

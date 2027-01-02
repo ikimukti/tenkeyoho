@@ -49,21 +49,18 @@ class DatabaseHelper {
         .toList();
   }
 
-  Future<WeatherModel> getWeathersFromDBbyId(int id) async {
+  Future<WeatherModel?> getWeathersFromDBbyId(int id) async {
     final Database db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
       _tableName,
       where: 'id = ?',
       whereArgs: [id],
     );
-    return maps
-        .map(
-          (e) => WeatherModel.fromMap(e),
-        )
-        .first;
+    if (maps.isEmpty) return null;
+    return WeatherModel.fromMap(maps.first);
   }
 
-  Future<WeatherModel> getWeathersFromDBbyCityNameCountryCodeStateCode(
+  Future<WeatherModel?> getWeathersFromDBbyCityNameCountryCodeStateCode(
     String cityName,
     String countryCode,
     String stateCode,
@@ -74,11 +71,8 @@ class DatabaseHelper {
       where: 'city_name = ? AND country_code = ? AND state_code = ?',
       whereArgs: [cityName, countryCode, stateCode],
     );
-    return maps
-        .map(
-          (e) => WeatherModel.fromMap(e),
-        )
-        .first;
+    if (maps.isEmpty) return null;
+    return WeatherModel.fromMap(maps.first);
   }
 
   Future<void> updateWeatherDBbyCityNameCountryCodeStateCode(

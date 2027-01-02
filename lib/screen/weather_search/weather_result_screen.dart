@@ -9,6 +9,7 @@ import 'package:tenkoyoho2/screen/weather_search/weather_search_screen.dart';
 import 'package:tenkoyoho2/screen/weather_search/weather_search_viewmodel.dart';
 import 'package:tenkoyoho2/widget/navigation_drawer.dart';
 import 'package:tenkoyoho2/widget/slider_dot.dart';
+import 'package:tenkoyoho2/widget/weather_state_view.dart';
 
 class WeatherResultScreen extends StatefulWidget {
   const WeatherResultScreen({Key? key}) : super(key: key);
@@ -21,8 +22,8 @@ class WeatherResultScreen extends StatefulWidget {
 class _WeatherResultScreenState extends State<WeatherResultScreen> {
   final String _navIndex = '/weather_result';
   int _currentPage = 0;
-  late String bgImg = '';
-  bool add = true;
+  String bgImg = StaticData.defaultBackground;
+  String? _fetchKey;
 
   _onPageChanged(int index) {
     setState(() {
@@ -33,81 +34,69 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
-  Widget build(BuildContext context) {
-    final Map datas = ModalRoute.of(context)?.settings.arguments as Map;
-    double latitude = datas['lat'] ?? 0;
-    double longitude = datas['lon'] ?? 0;
-
-    final WeatherSearchViewModel weatherViewModel =
-        Provider.of<WeatherSearchViewModel>(context);
-    if (weatherViewModel.weathers.cityName == null) {
-      Provider.of<WeatherSearchViewModel>(context, listen: false)
-          .getWeathers(latitude, longitude);
-      return Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/tornado.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const <Widget>[
-              Image(
-                image: AssetImage('assets/splash.png'),
-                width: 300,
-              ),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                semanticsLabel: 'Loading...',
-                semanticsValue: 'Loading...',
-              ),
-            ],
-          ),
-        ),
-      );
-    } else {
-      // print(
-      //     'This is data from weatherViewModel: ${weatherViewModel.weathers.length}');
-    }
-    String? wT =
-        weatherViewModel.weathers.data![_currentPage].weather!.description;
-    // print('This is wT: $wT');
-
-    // print('This is bgImg: $bgImg');
-    List<Map> weatherTypes = StaticData.weatherTypes;
-    // print('This is weatherTypes: ${weatherTypes.length}');
-    for (int i = 0; i < weatherTypes.length; i++) {
-      // print(weatherTypes[i]['weatherType']);
-      // print(wT);
-      // print('$wT = ${weatherTypes[i]['weatherType']}');
-      if (weatherTypes[i]['weatherType'] == wT) {
-        // print(
-        //     'This is weatherTypes[i][\'weatherType\']: ${weatherTypes[i]['weatherType']}');
-        bgImg = weatherTypes[i]['bg'];
-        // print('This is bgImg: $bgImg');
-        break;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is Map) {
+      final lat = (args['lat'] as num?)?.toDouble() ?? 0;
+      final lon = (args['lon'] as num?)?.toDouble() ?? 0;
+      final key = '$lat,$lon';
+      if (_fetchKey != key) {
+        _fetchKey = key;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            Provider.of<WeatherSearchViewModel>(context, listen: false)
+                .getWeathers(lat, lon);
+          }
+        });
       }
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is! Map) {
+      return WeatherErrorView(
+        message: 'Kota tidak ditemukan. Kembali dan pilih kota dari saran.',
+        onRetry: () => Navigator.pop(context),
+      );
+    }
+    final WeatherSearchViewModel weatherViewModel =
+        Provider.of<WeatherSearchViewModel>(context);
+    if (weatherViewModel.state == WeatherSearchViewState.error) {
+      return WeatherErrorView(
+        message: weatherViewModel.errorMessage ?? 'Gagal memuat cuaca.',
+        onRetry: () => weatherViewModel.refresh(),
+      );
+    }
+    final data = weatherViewModel.weathers.data;
+    if (data == null || data.isEmpty) {
+      return const WeatherLoadingView();
+    }
+    final page = _currentPage.clamp(0, data.length - 1);
+    bgImg = StaticData.backgroundFor(
+      code: data[page].weather?.code,
+      description: data[page].weather?.description,
+    );
 
     double? widthWindSpd = 0;
-    if (weatherViewModel.weathers.data![0].windSpd > 0) {
-      widthWindSpd = weatherViewModel.weathers.data![0].windSpd.toDouble();
+    if (data[page].windSpd > 0) {
+      widthWindSpd = data[page].windSpd.toDouble();
       if (widthWindSpd! > 50) {
         widthWindSpd = 50;
       }
     }
     double? widthHumidity = 0;
-    if (weatherViewModel.weathers.data![0].rh! > 0) {
-      widthHumidity = weatherViewModel.weathers.data![0].rh!.toDouble();
+    if ((data[page].rh ?? 0) > 0) {
+      widthHumidity = (data[page].rh ?? 0) / 100 * 50;
       if (widthHumidity > 50) {
         widthHumidity = 50;
       }
     }
     double? widthVis = 0;
-    if (weatherViewModel.weathers.data![0].vis! > 0) {
-      widthVis = weatherViewModel.weathers.data![0].vis!.toDouble();
+    if ((data[page].vis ?? 0) > 0) {
+      widthVis = (data[page].vis ?? 0).toDouble();
       if (widthVis! > 50) {
         widthVis = 50;
       }
@@ -126,6 +115,7 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             IconButton(
+              tooltip: 'Cuaca lokasi saya',
               icon: const Icon(
                 Icons.my_location,
                 color: Colors.white,
@@ -142,6 +132,7 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
               },
             ),
             IconButton(
+              tooltip: 'Cari kota',
               icon: const Icon(
                 Icons.search,
                 color: Colors.white,
@@ -160,20 +151,15 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-            child: GestureDetector(
-              onTap: () {
-                // ignore: avoid_print
-                print('Tapped Menu');
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              child: SvgPicture.asset(
-                'assets/menu.svg',
-                height: 30,
-                width: 30,
-                color: Colors.white,
-              ),
+          IconButton(
+            tooltip: 'Menu',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: SvgPicture.asset(
+              'assets/menu.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
             ),
           )
         ],
@@ -289,12 +275,12 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        WeatherIcon(icon: weatherViewModel.weathers.data![index].weather!.icon, color: Colors.white),
+                                        WeatherIcon(icon: weatherViewModel.weathers.data![index].weather?.icon, color: Colors.white),
                                         const SizedBox(
                                           width: 10,
                                         ),
                                         Text(
-                                          '${weatherViewModel.weathers.data![index].weather!.description}',
+                                          '${weatherViewModel.weathers.data![index].weather?.description ?? ''}',
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.lato(
                                             fontSize: 15,
@@ -436,7 +422,7 @@ class _WeatherResultScreenState extends State<WeatherResultScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'mm',
+                                      'km',
                                       style: GoogleFonts.lato(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,

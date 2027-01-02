@@ -17,7 +17,8 @@ class WeatherSearchScreen extends StatefulWidget {
 
 class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
   final String _navIndex = '/weather_search';
-  String? _selected;
+  Map? _selectedCity;
+  String? _errorText;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<Map> country = StaticData.country;
@@ -38,6 +39,7 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             IconButton(
+              tooltip: 'Cuaca lokasi saya',
               icon: const Icon(
                 Icons.my_location,
                 color: Colors.white,
@@ -54,6 +56,7 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
               },
             ),
             IconButton(
+              tooltip: 'Cari kota',
               icon: const Icon(
                 Icons.search,
                 color: Colors.white,
@@ -72,20 +75,15 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-            child: GestureDetector(
-              onTap: () {
-                // ignore: avoid_print
-                print('Tapped Menu');
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              child: SvgPicture.asset(
-                'assets/menu.svg',
-                height: 30,
-                width: 30,
-                color: Colors.white,
-              ),
+          IconButton(
+            tooltip: 'Menu',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: SvgPicture.asset(
+              'assets/menu.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
             ),
           )
         ],
@@ -120,11 +118,12 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
             ),
             Container(
               padding: const EdgeInsets.only(top: 50),
+              child: SingleChildScrollView(
               child: Column(
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    height: MediaQuery.of(context).size.height * 0.4,
+                    
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -154,7 +153,7 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                               ),
                             ],
                           ),
-                          child: SearchField<String>(
+                          child: SearchField<Map>(
                             maxSuggestionsInViewPort: 5,
                             searchInputDecoration: SearchInputDecoration(
                               hintText: 'Search City',
@@ -173,47 +172,62 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
+                            onChanged: (value) {
+                              // Teks diubah sesudah memilih: pilihan lama
+                              // batal, jangan diam-diam mencari kota lama
+                              // (issue #12).
+                              if (_selectedCity != null &&
+                                  value !=
+                                      '${_selectedCity!['country']} - ${_selectedCity!['city']}') {
+                                setState(() {
+                                  _selectedCity = null;
+                                });
+                              }
+                            },
                             onSuggestionTap: (value) {
                               setState(() {
-                                _selected = value.searchKey;
-                                // print('Selected: ${value.searchKey}');
+                                _selectedCity = value.item;
+                                _errorText = null;
                               });
                             },
                             suggestions: country
                                 .map(
-                                  (e) => SearchFieldListItem<String>(
+                                  (e) => SearchFieldListItem<Map>(
                                     e['country'] + ' - ' + e['city'],
+                                    item: e,
                                   ),
                                 )
                                 .toList(),
                           ),
                         ),
-                        Text('Selected: ${_selected ?? 'None'}'),
+                        Text(
+                          _selectedCity == null
+                              ? 'Belum ada kota dipilih'
+                              : 'Dipilih: ${_selectedCity!['city']}, ${_selectedCity!['country']}',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        if (_errorText != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              _errorText!,
+                              style: const TextStyle(color: Colors.yellow),
+                            ),
+                          ),
                         ElevatedButton(
                           onPressed: () {
-                            if (_selected != null) {
-                              String fcountry = _selected!.split(' - ')[0];
-                              String fcity = _selected!.split(' - ')[1];
-                              Map<dynamic, dynamic> data = {
-                                'country': 'Colombia',
-                                'code': 'CO',
-                                'city': 'Bogota',
-                                'lat': 4.6,
-                                'lon': -74.08,
-                              };
-                              for (var i = 0; i < country.length; i++) {
-                                if (country[i]['country'] == fcountry &&
-                                    country[i]['city'] == fcity) {
-                                  data = country[i];
-                                  break;
-                                }
-                              }
-                              Navigator.pushNamed(
-                                context,
-                                WeatherResultScreen.route,
-                                arguments: data,
-                              );
+                            if (_selectedCity == null) {
+                              setState(() {
+                                _errorText =
+                                    'Pilih kota dari saran terlebih dahulu.';
+                              });
+                              return;
                             }
+                            Navigator.pushNamed(
+                              context,
+                              WeatherResultScreen.route,
+                              arguments: _selectedCity,
+                            );
                           },
                           child: Text(
                             'Get Weather',
@@ -227,6 +241,7 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
             )
           ],

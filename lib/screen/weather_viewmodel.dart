@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:tenkoyoho2/model/api/weather_api.dart';
-// import 'package:tenkoyoho2/model/api/weather_user_api.dart';
-
 import 'package:tenkoyoho2/model/weather_model.dart';
 
 enum WeatherViewState {
@@ -14,18 +12,40 @@ enum WeatherViewState {
 class WeatherViewModel with ChangeNotifier {
   final List<WeatherModel> _weathers = [];
   WeatherViewState _state = WeatherViewState.idle;
-  WeatherViewState get state => _state;
+  String? _errorMessage;
 
-  changeState(WeatherViewState state) {
+  WeatherViewState get state => _state;
+  String? get errorMessage => _errorMessage;
+  List<WeatherModel> get weathers => _weathers;
+
+  void _changeState(WeatherViewState state) {
     _state = state;
     notifyListeners();
   }
 
-  List<WeatherModel> get weathers => _weathers;
+  /// Ambil ulang daftar kota; hasil lama diganti, bukan dibuang oleh
+  /// flag repeat (issue #6). Aman dipanggil untuk refresh manual.
+  Future<void> getAllWeathers() async {
+    _changeState(WeatherViewState.loading);
+    try {
+      final result = await WeatherAPI.getWeathers(_locations);
+      _weathers
+        ..clear()
+        ..addAll(result);
+      _errorMessage = null;
+      _changeState(WeatherViewState.loaded);
+    } catch (e) {
+      _errorMessage = 'Gagal memuat cuaca. Periksa koneksi lalu coba lagi.';
+      _changeState(WeatherViewState.error);
+    }
+  }
 
-  bool repeat = true;
-  getAllWeathers() async {
-    List<Map> locationList = [
+  void addWeather(WeatherModel weather) {
+    _weathers.add(weather);
+    notifyListeners();
+  }
+
+  static const List<Map> _locations = [
       {
         'city': 'Jakarta',
         'code': 'ID',
@@ -45,16 +65,4 @@ class WeatherViewModel with ChangeNotifier {
         'lon': 107.6191,
       },
     ];
-    List<WeatherModel> _weather2 = await WeatherAPI.getWeathers(locationList);
-    if (repeat) {
-      _weathers.addAll(_weather2);
-      repeat = false;
-    }
-    notifyListeners();
-  }
-
-  void addWeather(WeatherModel weather) {
-    _weathers.add(weather);
-    notifyListeners();
-  }
 }

@@ -33,15 +33,15 @@ class SingleWeatherWorldWidget extends StatelessWidget {
       }
     }
     double? widthHumidity = 0;
-    if (weatherViewModel.weathers[index].data![0].rh! > 0) {
-      widthHumidity = weatherViewModel.weathers[index].data![0].rh!.toDouble();
+    if ((weatherViewModel.weathers[index].data![0].rh ?? 0) > 0) {
+      widthHumidity = (weatherViewModel.weathers[index].data![0].rh ?? 0).toDouble();
       if (widthHumidity > 50) {
         widthHumidity = 50;
       }
     }
     double? widthVis = 0;
-    if (weatherViewModel.weathers[index].data![0].vis! > 0) {
-      widthVis = weatherViewModel.weathers[index].data![0].vis!.toDouble();
+    if ((weatherViewModel.weathers[index].data![0].vis ?? 0) > 0) {
+      widthVis = (weatherViewModel.weathers[index].data![0].vis ?? 0).toDouble();
       if (widthVis! > 50) {
         widthVis = 50;
       }
@@ -103,12 +103,12 @@ class SingleWeatherWorldWidget extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            WeatherIcon(icon: weatherViewModel.weathers[index].data![0].weather!.icon, color: Colors.white),
+                            WeatherIcon(icon: weatherViewModel.weathers[index].data![0].weather?.icon, color: Colors.white),
                             const SizedBox(
                               width: 10,
                             ),
                             Text(
-                              '${weatherViewModel.weathers[index].data![0].weather!.description}',
+                              '${weatherViewModel.weathers[index].data![0].weather?.description ?? ''}',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.lato(
                                 fontSize: 15,

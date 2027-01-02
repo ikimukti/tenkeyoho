@@ -8,6 +8,7 @@ import 'package:tenkoyoho2/screen/weather_app.dart';
 import 'package:tenkoyoho2/screen/weather_search/weather_search_screen.dart';
 import 'package:tenkoyoho2/widget/navigation_drawer.dart';
 import 'package:tenkoyoho2/widget/slider_dot.dart';
+import 'package:tenkoyoho2/widget/weather_state_view.dart';
 
 class WeatherDetailScreen extends StatefulWidget {
   const WeatherDetailScreen({Key? key}) : super(key: key);
@@ -20,8 +21,7 @@ class WeatherDetailScreen extends StatefulWidget {
 class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
   final String _navIndex = '/weather_details';
   int _currentPage = 0;
-  late String bgImg = '';
-  bool add = true;
+  String bgImg = StaticData.defaultBackground;
 
   _onPageChanged(int index) {
     setState(() {
@@ -33,43 +33,36 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final WeatherModel datas =
-        ModalRoute.of(context)?.settings.arguments as WeatherModel;
-    String? wT = datas.data![_currentPage].weather!.description;
-    // print('This is wT: $wT');
-
-    // print('This is bgImg: $bgImg');
-    List<Map> weatherTypes = StaticData.weatherTypes;
-    // print('This is weatherTypes: ${weatherTypes.length}');
-    for (int i = 0; i < weatherTypes.length; i++) {
-      // print(weatherTypes[i]['weatherType']);
-      // print(wT);
-      // print('$wT = ${weatherTypes[i]['weatherType']}');
-      if (weatherTypes[i]['weatherType'] == wT) {
-        // print(
-        //     'This is weatherTypes[i][\'weatherType\']: ${weatherTypes[i]['weatherType']}');
-        bgImg = weatherTypes[i]['bg'];
-        // print('This is bgImg: $bgImg');
-        break;
-      }
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is! WeatherModel || args.data == null || args.data!.isEmpty) {
+      return WeatherErrorView(
+        message: 'Data cuaca tidak tersedia.',
+        onRetry: () => Navigator.pop(context),
+      );
     }
+    final WeatherModel datas = args;
+    final page = _currentPage.clamp(0, datas.data!.length - 1);
+    bgImg = StaticData.backgroundFor(
+      code: datas.data![page].weather?.code,
+      description: datas.data![page].weather?.description,
+    );
     double? widthWindSpd = 0;
-    if (datas.data![0].windSpd > 0) {
-      widthWindSpd = datas.data![0].windSpd.toDouble();
+    if (datas.data![page].windSpd > 0) {
+      widthWindSpd = datas.data![page].windSpd.toDouble();
       if (widthWindSpd! > 50) {
         widthWindSpd = 50;
       }
     }
     double? widthHumidity = 0;
-    if (datas.data![0].rh! > 0) {
-      widthHumidity = datas.data![0].rh!.toDouble();
+    if ((datas.data![page].rh ?? 0) > 0) {
+      widthHumidity = (datas.data![page].rh ?? 0) / 100 * 50;
       if (widthHumidity > 50) {
         widthHumidity = 50;
       }
     }
     double? widthVis = 0;
-    if (datas.data![0].vis! > 0) {
-      widthVis = datas.data![0].vis!.toDouble();
+    if ((datas.data![page].vis ?? 0) > 0) {
+      widthVis = (datas.data![page].vis ?? 0).toDouble();
       if (widthVis! > 50) {
         widthVis = 50;
       }
@@ -88,6 +81,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             IconButton(
+              tooltip: 'Cuaca lokasi saya',
               icon: const Icon(
                 Icons.my_location,
                 color: Colors.white,
@@ -104,6 +98,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
               },
             ),
             IconButton(
+              tooltip: 'Cari kota',
               icon: const Icon(
                 Icons.search,
                 color: Colors.white,
@@ -122,20 +117,15 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-            child: GestureDetector(
-              onTap: () {
-                // ignore: avoid_print
-                print('Tapped Menu');
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              child: SvgPicture.asset(
-                'assets/menu.svg',
-                height: 30,
-                width: 30,
-                color: Colors.white,
-              ),
+          IconButton(
+            tooltip: 'Menu',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: SvgPicture.asset(
+              'assets/menu.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
             ),
           )
         ],
@@ -249,12 +239,12 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        WeatherIcon(icon: datas.data![index].weather!.icon, color: Colors.white),
+                                        WeatherIcon(icon: datas.data![index].weather?.icon, color: Colors.white),
                                         const SizedBox(
                                           width: 10,
                                         ),
                                         Text(
-                                          '${datas.data![index].weather!.description}',
+                                          '${datas.data![index].weather?.description ?? ''}',
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.lato(
                                             fontSize: 15,
@@ -388,7 +378,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${datas.data![index].clouds}',
+                                      '${datas.data![index].vis}',
                                       style: GoogleFonts.lato(
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
@@ -396,7 +386,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'mm',
+                                      'km',
                                       style: GoogleFonts.lato(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,

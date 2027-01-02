@@ -26,9 +26,10 @@ class DbManager extends ChangeNotifier {
 
   Future<void> getWeathersFromDBbyCityNameCountryCodeStateCode(
       String cityName, String countryCode, String stateCode) async {
-    _weathers =
-        (await _databaseHelper.getWeathersFromDBbyCityNameCountryCodeStateCode(
-            cityName, countryCode, stateCode)) as List<WeatherModel>;
+    final found =
+        await _databaseHelper.getWeathersFromDBbyCityNameCountryCodeStateCode(
+            cityName, countryCode, stateCode);
+    _weathers = found == null ? [] : [found];
     notifyListeners();
   }
 

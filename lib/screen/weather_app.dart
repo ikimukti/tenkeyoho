@@ -10,6 +10,7 @@ import 'package:tenkoyoho2/screen/weather_user_viewmodel.dart';
 import 'package:tenkoyoho2/screen/weather_viewmodel.dart';
 import 'package:tenkoyoho2/service/location_service.dart';
 import 'package:tenkoyoho2/widget/navigation_drawer.dart';
+import 'package:tenkoyoho2/widget/weather_state_view.dart';
 
 class WeatherAppScreen extends StatefulWidget {
   const WeatherAppScreen({Key? key}) : super(key: key);
@@ -43,63 +44,55 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
   String? thoroughfare = '';
   String? subThoroughfare = '';
   // int _currentPage = 0;
-  late String bgImg;
-  bool add = true;
+  String bgImg = StaticData.defaultBackground;
+  String? _locationError;
   // final double? _currentLeadingWidth = 100;
   bool search = false;
   @override
   initState() {
     super.initState();
+    // Daftar kota tidak butuh lokasi: muat langsung (issue #5).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<WeatherViewModel>(context, listen: false)
+            .getAllWeathers();
+      }
+    });
+    _startLocation();
+  }
+
+  void _startLocation() {
     locationService.locationStream.listen(
       (userLocation) {
-        // postalCode = userLocation.postalCode;
-        // isoCountryCode = userLocation.isoCountryCode;
         latitude = userLocation.latitude;
         longitude = userLocation.longitude;
-        Provider.of<WeatherUserViewModel>(context, listen: false)
-            .getWeathers(latitude, longitude);
-        Provider.of<WeatherViewModel>(context, listen: false).getAllWeathers();
-        // setState(
-        //   () {
-        //     latitude = userLocation.latitude;
-        //     longitude = userLocation.longitude;
-        //     address = userLocation.address;
-        //     accuracy = userLocation.accuracy;
-        //     altitude = userLocation.altitude;
-        //     speed = userLocation.speed;
-        //     speedAccuracy = userLocation.speedAccuracy;
-        //     heading = userLocation.heading;
-        //     timestamp = userLocation.timestamp;
-        //     name = userLocation.name;
-        //     street = userLocation.street;
-        //     isoCountryCode = userLocation.isoCountryCode;
-        //     country = userLocation.country;
-        //     postalCode = userLocation.postalCode;
-        //     administrativeArea = userLocation.administrativeArea;
-        //     subAdministrativeArea = userLocation.subAdministrativeArea;
-        //     locality = userLocation.locality;
-        //     subLocality = userLocation.subLocality;
-        //     thoroughfare = userLocation.thoroughfare;
-        //     subThoroughfare = userLocation.subThoroughfare;
-        //   },
-        // );
+        if (mounted) {
+          Provider.of<WeatherUserViewModel>(context, listen: false)
+              .getWeathers(latitude, longitude);
+        }
+      },
+      onError: (Object e) {
+        if (mounted) {
+          setState(() {
+            _locationError =
+                'Lokasi tidak tersedia (izin/GPS). Aktifkan lokasi lalu coba lagi.';
+          });
+        }
       },
     );
-    // if (add) {
-    // super.didChangeDependencies();
-    // WidgetsBinding.instance?.addPostFrameCallback(
-    //   (_) {
-    //     Provider.of<WeatherViewModel>(context, listen: false)
-    //         .getAllWeathers();
-    //   },
-    // );
-    // WidgetsBinding.instance?.addPostFrameCallback(
-    //   (_) {
+  }
 
-    // },
-    // );
-    //   add = false;
-    // }
+  void _retry() {
+    setState(() => _locationError = null);
+    Provider.of<WeatherViewModel>(context, listen: false).getAllWeathers();
+    if (latitude != 0.0 || longitude != 0.0) {
+      Provider.of<WeatherUserViewModel>(context, listen: false)
+          .getWeathers(latitude, longitude);
+    } else {
+      locationService.dispose();
+      locationService = LocationService();
+      _startLocation();
+    }
   }
 
   @override
@@ -139,93 +132,51 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
     //     );
     //   }
     // }
-    if (weatherViewModel.weathers.isEmpty) {
-      return Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/tornado.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const <Widget>[
-              Image(
-                image: AssetImage('assets/splash.png'),
-                width: 300,
-              ),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                semanticsLabel: 'Loading...',
-                semanticsValue: 'Loading...',
-              ),
-            ],
-          ),
-        ),
-      );
-    } else {
-      // print(
-      //     'This is data from weatherViewModel: ${weatherViewModel.weathers.length}');
-    }
     final weatherUserViewModel = Provider.of<WeatherUserViewModel>(context);
-    if (weatherUserViewModel.weathers.cityName == '') {
-      return Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/tornado.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const <Widget>[
-              Image(
-                image: AssetImage('assets/splash.png'),
-                width: 300,
-              ),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                semanticsLabel: 'Loading...',
-                semanticsValue: 'Loading...',
-              ),
-            ],
-          ),
-        ),
+    if (_locationError != null &&
+        (weatherUserViewModel.weathers.data?.isEmpty ?? true)) {
+      return WeatherErrorView(message: _locationError!, onRetry: _retry);
+    }
+    if (weatherUserViewModel.state == WeatherUserViewState.error &&
+        (weatherUserViewModel.weathers.data?.isEmpty ?? true)) {
+      return WeatherErrorView(
+        message: weatherUserViewModel.errorMessage ?? 'Gagal memuat cuaca.',
+        onRetry: _retry,
       );
-    } else {
-      // print(
-      //     'This is data from weatherUserViewModel: ${weatherUserViewModel.weathers}');
     }
-    String? wT = weatherUserViewModel.weathers.data![0].weather?.description;
-    // String? wT = 'Thunderstorm with light rain';
-
-    List<Map> weatherTypes = StaticData.weatherTypes;
-    // print('This is weatherTypes: ${weatherTypes.length}');
-    for (int i = 0; i < weatherTypes.length; i++) {
-      if (weatherTypes[i]['weatherType'] == wT) {
-        bgImg = weatherTypes[i]['bg'];
-        // print('This is bgImg: $bgImg');
-      }
+    if (weatherViewModel.state == WeatherViewState.error &&
+        weatherViewModel.weathers.isEmpty) {
+      return WeatherErrorView(
+        message: weatherViewModel.errorMessage ?? 'Gagal memuat cuaca.',
+        onRetry: _retry,
+      );
     }
+    final userData = weatherUserViewModel.weathers.data;
+    if (userData == null || userData.isEmpty) {
+      return const WeatherLoadingView();
+    }
+    final today = userData.first;
+    bgImg = StaticData.backgroundFor(
+      code: today.weather?.code,
+      description: today.weather?.description,
+    );
     double? widthWindSpd = 0;
-    if (weatherUserViewModel.weathers.data![0].windSpd > 0) {
-      widthWindSpd = weatherUserViewModel.weathers.data![0].windSpd.toDouble();
+    if ((today.windSpd ?? 0) > 0) {
+      widthWindSpd = (today.windSpd ?? 0).toDouble();
       if (widthWindSpd! > 50) {
         widthWindSpd = 50;
       }
     }
     double? widthHumidity = 0;
-    if (weatherUserViewModel.weathers.data![0].rh! > 0) {
-      widthHumidity = weatherUserViewModel.weathers.data![0].rh!.toDouble();
+    if ((today.rh ?? 0) > 0) {
+      widthHumidity = (today.rh ?? 0) / 100 * 50;
       if (widthHumidity > 50) {
         widthHumidity = 50;
       }
     }
     double? widthVis = 0;
-    if (weatherUserViewModel.weathers.data![0].vis! > 0) {
-      widthVis = weatherUserViewModel.weathers.data![0].vis!.toDouble();
+    if ((today.vis ?? 0) > 0) {
+      widthVis = (today.vis ?? 0).toDouble();
       if (widthVis! > 50) {
         widthVis = 50;
       }
@@ -245,6 +196,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             IconButton(
+              tooltip: 'Cuaca lokasi saya',
               icon: const Icon(
                 Icons.my_location,
                 color: Colors.white,
@@ -261,6 +213,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
               },
             ),
             IconButton(
+              tooltip: 'Cari kota',
               icon: const Icon(
                 Icons.search,
                 color: Colors.white,
@@ -279,20 +232,21 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-            child: GestureDetector(
-              onTap: () {
-                // ignore: avoid_print
-                print('Tapped Menu');
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              child: SvgPicture.asset(
-                'assets/menu.svg',
-                height: 30,
-                width: 30,
-                color: Colors.white,
-              ),
+          IconButton(
+            tooltip: 'Muat ulang cuaca',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: _retry,
+            icon: const Icon(Icons.refresh, color: Colors.white, size: 25),
+          ),
+          IconButton(
+            tooltip: 'Menu',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: SvgPicture.asset(
+              'assets/menu.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
             ),
           )
         ],
@@ -341,6 +295,8 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                             ),
                             Text(
                               '${weatherUserViewModel.weathers.cityName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.lato(
                                 fontSize: 40,
                                 fontWeight: FontWeight.bold,
@@ -360,7 +316,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${weatherUserViewModel.weathers.data![0].temp}°',
+                              '${today.temp}°',
                               style: GoogleFonts.lato(
                                 fontSize: 85,
                                 fontWeight: FontWeight.w300,
@@ -372,12 +328,12 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    WeatherIcon(icon: weatherUserViewModel.weathers.data![0].weather!.icon),
+                                    WeatherIcon(icon: today.weather?.icon),
                                     const SizedBox(
                                       width: 10,
                                     ),
                                     Text(
-                                      '${weatherUserViewModel.weathers.data![0].weather!.description}',
+                                      '${today.weather?.description ?? ''}',
                                       style: GoogleFonts.lato(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w300,
@@ -386,10 +342,11 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                     ),
                                   ],
                                 ),
-                                GestureDetector(
+                                Semantics(
+                                  button: true,
+                                  label: 'Lihat detail cuaca',
+                                  child: InkWell(
                                   onTap: () {
-                                    // ignore: avoid_print
-                                    print('Tapped Details');
                                     Navigator.pushNamed(
                                       context,
                                       WeatherDetailScreen.route,
@@ -418,6 +375,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                         ),
                                       ],
                                     ),
+                                  ),
                                   ),
                                 )
                               ],
@@ -454,7 +412,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${weatherUserViewModel.weathers.data![0].windSpd}',
+                                  '${(today.windSpd ?? 0)}',
                                   style: GoogleFonts.lato(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -462,7 +420,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'km/h',
+                                  'm/s',
                                   style: GoogleFonts.lato(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
@@ -499,7 +457,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${weatherUserViewModel.weathers.data![0].rh}',
+                                  '${today.rh}',
                                   style: GoogleFonts.lato(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -544,7 +502,7 @@ class _WeatherAppScreenState extends State<WeatherAppScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${weatherUserViewModel.weathers.data![0].vis}',
+                                  '${today.vis}',
                                   style: GoogleFonts.lato(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,

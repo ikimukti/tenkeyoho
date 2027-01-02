@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:tenkoyoho2/model/db_manager/db_manager.dart';
 import 'package:tenkoyoho2/screen/weather_detail/weather_detail_screen.dart';
 import 'package:tenkoyoho2/screen/weather_indonesia/weather_indonesia_screen.dart';
 import 'package:tenkoyoho2/screen/weather_indonesia/weather_indonesia_viewmodel.dart';
@@ -23,9 +22,6 @@ void main() {
       providers: [
         ChangeNotifierProvider(
           create: (_) => WeatherViewModel(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => DbManager(),
         ),
         ChangeNotifierProvider(
           create: (_) => WeatherUserViewModel(),
