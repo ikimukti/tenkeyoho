@@ -61,6 +61,21 @@ void main() {
     });
   });
 
+  group('WeatherModel.fromJson edge', () {
+    test('map kosong menghasilkan field null, bukan crash', () {
+      final model = WeatherModel.fromJson({});
+      expect(model.cityName, isNull);
+      expect(model.data, isNull);
+    });
+
+    test('toJson mempertahankan kota dan negara', () {
+      final json = WeatherModel(cityName: 'Kediri', countryCode: 'ID')
+          .toJson();
+      expect(json['city_name'], 'Kediri');
+      expect(json['country_code'], 'ID');
+    });
+  });
+
   group('Weather.fromMap', () {
     test('mengembalikan Weather terisi, bukan null', () {
       final weather = Weather.fromMap({

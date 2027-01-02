@@ -1,6 +1,16 @@
+# CI Woodpecker ci.dijoki.in — GitHub Actions mati (kebijakan pemilik).
+# Gate nyata (issue #8): pub get dari lockfile + analyze (info lint lama
+# tidak fatal, error/warning fatal) + flutter test. Image Flutter
+# 3.50.0: pubspec.lock mensyaratkan Dart >=3.14 / Flutter >=3.47.
+when:
+  - event: [push, pull_request]
+    branch: main
 steps:
-  - name: smoke
-    image: alpine:3.22
+  - name: flutter-check
+    image: ghcr.io/adrianjagielak/flutter:3.50.0
     commands:
-      - echo "local CI smoke ok"
-      - ls -la
+      - test ! -d .github/workflows
+      - flutter --version
+      - flutter pub get
+      - flutter analyze --no-fatal-infos
+      - flutter test
