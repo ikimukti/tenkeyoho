@@ -19,6 +19,31 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
   final String _navIndex = '/weather_search';
   Map? _selectedCity;
   String? _errorText;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_invalidateSelectionIfEdited);
+  }
+
+  void _invalidateSelectionIfEdited() {
+    // Teks diubah sesudah memilih: pilihan lama batal, jangan
+    // diam-diam mencari kota lama (issue #12).
+    if (_selectedCity != null &&
+        _searchController.text !=
+            '${_selectedCity!['country']} - ${_selectedCity!['city']}') {
+      setState(() {
+        _selectedCity = null;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<Map> country = StaticData.country;
@@ -154,6 +179,7 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                             ],
                           ),
                           child: SearchField<Map>(
+                            controller: _searchController,
                             maxSuggestionsInViewPort: 5,
                             searchInputDecoration: SearchInputDecoration(
                               hintText: 'Search City',
@@ -172,18 +198,6 @@ class _WeatherSearchScreenState extends State<WeatherSearchScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            onChanged: (value) {
-                              // Teks diubah sesudah memilih: pilihan lama
-                              // batal, jangan diam-diam mencari kota lama
-                              // (issue #12).
-                              if (_selectedCity != null &&
-                                  value !=
-                                      '${_selectedCity!['country']} - ${_selectedCity!['city']}') {
-                                setState(() {
-                                  _selectedCity = null;
-                                });
-                              }
-                            },
                             onSuggestionTap: (value) {
                               setState(() {
                                 _selectedCity = value.item;

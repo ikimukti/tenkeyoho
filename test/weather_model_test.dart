@@ -141,7 +141,7 @@ void gelombang3Tests() {
 
   group('latar cuaca (issue #9/#14)', () {
     test('kode tak dikenal jatuh ke latar bawaan', () {
-      expect(StaticData.backgroundFor(code: 9999),
+      expect(StaticData.backgroundFor(code: 850),
           StaticData.defaultBackground);
       expect(StaticData.backgroundFor(description: 'Deskripsi Baru'),
           StaticData.defaultBackground);
